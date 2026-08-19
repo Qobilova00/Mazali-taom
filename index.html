@@ -125,7 +125,7 @@
     <!-- ================= KIRISH OYNASI ================= -->
     <div id="welcome-overlay">
         <div class="welcome-box">
-            <!-- Rasm qo'shildi: Nigora avatari -->
+         
             <h2 style="margin-top:0; color:var(--text-main); font-size: 1.8rem;">Mazali 🍽️</h2>
             <p style="color:var(--text-muted); margin-bottom:25px; font-size:0.95rem;">Xush kelibsiz! Buyurtma turini tanlang:</p>
             
@@ -147,7 +147,7 @@
     </div>
 
 
-    <!-- ================= MIJOZ QISMI (MENYU) ================= -->
+    
     <div id="client-section">
         <div class="client-header">
             <div class="header-top">
@@ -265,7 +265,7 @@
         <div class="login-box">
             <span style="float:right; cursor:pointer; color:var(--text-muted); font-size:1.5rem;" onclick="this.parentElement.parentElement.style.display='none'">&times;</span>
             <h3 style="margin-top: 0;">Kassirga kirish</h3>
-            <input type="password" id="admin-pass" placeholder="Maxfiy parol (1234)">
+            <input type="password" id="admin-pass" placeholder="Maxfiy parol ()">
             <button onclick="loginAdmin()" class="confirm-btn" style="margin-top: 0; background: var(--dark);">Kirish</button>
         </div>
     </div>
@@ -605,7 +605,7 @@
 
         // ====== ADMIN PANEL ======
         function loginAdmin() {
-            if(document.getElementById('admin-pass').value === '1234') {
+            if(document.getElementById('admin-pass').value === '1888') {
                 document.getElementById('login-overlay').style.display = 'none'; document.getElementById('client-section').style.display = 'none'; document.getElementById('admin-section').style.display = 'block'; document.getElementById('admin-pass').value = ''; document.body.classList.remove('dark-mode'); updateAdminPanel();
             } else alert("Noto'g'ri parol!");
         }
