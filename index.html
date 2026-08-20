@@ -29,9 +29,6 @@
         #welcome-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-color); z-index: 9999; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(10px); }
         .welcome-box { background: var(--card-bg); width: 90%; max-width: 400px; padding: 35px 25px; border-radius: 25px; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
         
-        /* AVATAR RASM UCHUN STYLE */
-        .founder-avatar { width: 90px; height: 90px; border-radius: 50%; border: 3px solid var(--primary); object-fit: cover; margin-bottom: 15px; box-shadow: 0 5px 15px rgba(255, 71, 87, 0.3); }
-
         /* HEADER */
         .client-header { background: linear-gradient(135deg, var(--primary), #ff7f50); color: white; padding: 20px 15px; position: sticky; top: 0; z-index: 10; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3); display: flex; flex-direction: column; gap: 15px;}
         .header-top { display: flex; justify-content: space-between; align-items: center; }
@@ -62,7 +59,7 @@
 
         .item-info { flex: 1; }
         .item-info h3 { margin: 0 0 3px; font-size: 1.05rem; }
-        .item-info p { margin: 0 0 5px; font-size: 0.75rem; color: var(--text-muted); line-height: 1.3; display: -webkit-box; -line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;}
+        .item-info p { margin: 0 0 5px; font-size: 0.75rem; color: var(--text-muted); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;}
         .rating { font-size: 0.8rem; color: var(--warning); margin-bottom: 3px;}
         .price { color: var(--success); font-weight: 700; font-size: 1rem; }
         
@@ -74,7 +71,7 @@
         .cart-bar { position: fixed; bottom: 15px; width: calc(100% - 30px); max-width: 470px; left: 50%; transform: translateX(-50%); background: var(--primary); color: white; padding: 15px 20px; display: none; justify-content: space-between; align-items: center; border-radius: 20px; z-index: 20; box-shadow: 0 10px 25px rgba(255, 71, 87, 0.4);}
         .cart-bar button { background: white; color: var(--primary); border: none; padding: 10px 20px; border-radius: 12px; font-weight: 700; cursor: pointer; font-family: 'Poppins';}
 
-        /* MODAL & YANGI QO'SHIMCHALAR UCHUN CSS */
+        /* MODAL */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 30; justify-content: center; align-items: flex-end; backdrop-filter: blur(5px);}
         .cart-modal { background: var(--bg-color); width: 100%; max-width: 500px; padding: 25px 20px; border-radius: 25px 25px 0 0; box-sizing: border-box; max-height: 90vh; overflow-y: auto;}
         
@@ -122,10 +119,9 @@
 </head>
 <body>
 
-    <!-- ================= KIRISH OYNASI ================= -->
+    <!-- KIRISH OYNASI -->
     <div id="welcome-overlay">
         <div class="welcome-box">
-         
             <h2 style="margin-top:0; color:var(--text-main); font-size: 1.8rem;">Mazali 🍽️</h2>
             <p style="color:var(--text-muted); margin-bottom:25px; font-size:0.95rem;">Xush kelibsiz! Buyurtma turini tanlang:</p>
             
@@ -146,13 +142,11 @@
         </div>
     </div>
 
-
-    
+    <!-- MIJOZ QISMI (MENYU) -->
     <div id="client-section">
         <div class="client-header">
             <div class="header-top">
-                  <h2 style="margin: 0; font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 10px;"></h2>  
-                
+                <h2 style="margin: 0; font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 10px;">Mazali</h2>
                 <div class="action-buttons">
                     <p style="margin: 0; margin-right: 10px; margin-top: 5px;">Stol: <strong id="display-table-num">?</strong></p>
                     <button class="icon-btn" onclick="toggleTheme()">🌙</button>
@@ -185,12 +179,12 @@
         <div id="toast" class="toast"></div>
 
         <div class="cart-bar" id="cart-bar">
-            <div>Umumiy summa: <br><strong id="bar-total" style="font-size: 1.2rem;">0</strong> UZS</div>
+            <div>Umumiy summa (<span id="bar-count">0</span> ta): <br><strong id="bar-total" style="font-size: 1.2rem;">0</strong> UZS</div>
             <button onclick="openCartModal()">Savatcha 🛒</button>
         </div>
     </div>
 
-    <!-- ================= SAVATCHA MODAL ================= -->
+    <!-- SAVATCHA MODAL -->
     <div class="modal-overlay" id="cart-modal">
         <div class="cart-modal">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
@@ -198,7 +192,6 @@
                 <span style="font-size:2rem; cursor:pointer; color:var(--text-muted); line-height: 1;" onclick="closeCartModal()">&times;</span>
             </div>
             
-            <!-- Keshbek paneli qo'shildi -->
             <div class="cashback-box">
                 <span>💰 Sizning balansingiz:</span>
                 <span id="cashback-amount">0 UZS</span>
@@ -217,9 +210,27 @@
             <input type="tel" id="cust-phone" class="input-field" placeholder="📞 Telefon raqamingiz (Keshbek yig'ish uchun)">
 
             <div id="delivery-fields" style="display:none; flex-direction:column; margin-bottom: 10px;">
-                <input type="text" id="del-city" class="input-field" placeholder="🏙️ Shahar / Tuman (Majburiy)">
-                <input type="text" id="del-mahalla" class="input-field" placeholder="🏘️ Mahalla / Ko'cha (Majburiy)">
-                <input type="text" id="del-house" class="input-field" placeholder="🏠 Uy / Xonadon (Ixtiyoriy)">
+                <select id="del-location" class="input-field" onchange="renderCartModal()">
+                    <option value="" data-price="0" disabled selected>📍 Yetkazib berish hududini tanlang</option>
+                    <optgroup label="Yakkabog' markazi (10,000 UZS)">
+                        <option value="Yakkabog' markazi - Mustaqillik mah." data-price="10000">Mustaqillik mahallasi</option>
+                        <option value="Yakkabog' markazi - Navoiy mah." data-price="10000">Navoiy mahallasi</option>
+                        <option value="Yakkabog' markazi - Yoshlik mah." data-price="10000">Yoshlik mahallasi</option>
+                        <option value="Yakkabog' markazi - Ibn Sino mah." data-price="10000">Ibn Sino mahallasi</option>
+                    </optgroup>
+                    <optgroup label="Yakkabog' atrofi qishloqlari (15,000 UZS)">
+                        <option value="Eski Yakkabog'" data-price="15000">Eski Yakkabog'</option>
+                        <option value="Chig'atoy qishlog'i" data-price="15000">Chig'atoy qishlog'i</option>
+                        <option value="Sandal qishlog'i" data-price="15000">Sandal qishlog'i</option>
+                        <option value="Qayrag'och qishlog'i" data-price="15000">Qayrag'och qishlog'i</option>
+                    </optgroup>
+                    <optgroup label="Uzoqroq hududlar (25,000 UZS)">
+                        <option value="Tatar qishlog'i" data-price="25000">Tatar qishlog'i</option>
+                        <option value="Qushqo'ton qishlog'i" data-price="25000">Qushqo'ton qishlog'i</option>
+                        <option value="Qorabog' qishlog'i" data-price="25000">Qorabog' qishlog'i</option>
+                    </optgroup>
+                </select>
+                <input type="text" id="del-house" class="input-field" placeholder="🏠 Uy / Xonadon / Mo'ljal (Ixtiyoriy)">
             </div>
 
             <div style="margin-top: 10px; font-weight: 600; font-size: 0.9rem; margin-bottom: 8px;">To'lov usuli:</div>
@@ -229,16 +240,14 @@
                 <div class="pay-btn" onclick="setPayment('Click', this)">💠 Click</div>
             </div>
 
-            <!-- Tavsiya Tizimi qo'shildi -->
             <div class="recommendation-banner" id="rec-banner">
                 <span>🥤 Issiq kunda salqin ichimlik qo'shmaysizmi?</span>
-                <button style="border:none; background:var(--primary); color:white; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:bold;" onclick="addToCart('Coca Cola (1L)', 14000); this.parentElement.style.display='none'">Qo'shish</button>
+                <button style="border:none; background:var(--primary); color:white; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:bold;" onclick="addToCart('Coca Cola (1L)', 14000); renderCartModal(); this.parentElement.style.display='none'">Qo'shish</button>
             </div>
 
             <div id="cart-items-list"></div>
 
-            <!-- Izohlar maydoni qo'shildi -->
-            <textarea id="order-notes" class="input-field" placeholder="📝 Qo'shimcha istaklar (Masalan: Taomga piyoz solinmasin, achchiqroq bo'lsin...)"></textarea>
+            <textarea id="order-notes" class="input-field" placeholder="📝 Qo'shimcha istaklar (Masalan: Taomga piyoz solinmasin...)"></textarea>
 
             <div class="promo-flex">
                 <input type="text" id="promo-code" class="input-field" style="margin-bottom:0;" placeholder="Promokod (masalan: MAZALI10)">
@@ -260,12 +269,12 @@
         </div>
     </div>
 
-    <!-- ================= ADMIN LOGIN & PANEL ================= -->
+    <!-- ADMIN LOGIN & PANEL -->
     <div id="login-overlay">
         <div class="login-box">
             <span style="float:right; cursor:pointer; color:var(--text-muted); font-size:1.5rem;" onclick="this.parentElement.parentElement.style.display='none'">&times;</span>
             <h3 style="margin-top: 0;">Kassirga kirish</h3>
-            <input type="password" id="admin-pass" placeholder="Maxfiy parol ()">
+            <input type="password" id="admin-pass" placeholder="Maxfiy parol">
             <button onclick="loginAdmin()" class="confirm-btn" style="margin-top: 0; background: var(--dark);">Kirish</button>
         </div>
     </div>
@@ -287,11 +296,9 @@
     </div>
 
     <script>
-    
         const BOT_TOKEN = "8873548786:AAEQcy70Qo6kbqHYYMVS2KU4g-jfzni8mVA"; 
         const CHAT_ID = "5955037879";
 
-        // ================= 50 TA TO'LIQ MENYU BAZASI =================
         const menuData = [
             { id: 1, name: "Palov", price: 38000, category: "Taomlar", image: "https://images.unsplash.com/photo-1574484284002-952d92456975?w=200&q=80", desc: "Lazer guruch, lahm go'sht, qazi va bedana tuxumi", rating: "4.9", badge: "🔥 Top" },
             { id: 2, name: "Manti (1 porsiya)", price: 35000, category: "Taomlar", image: "https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=200&q=80", desc: "Qo'y go'shti va dumba qatlamli manti", rating: "4.8" },
@@ -357,15 +364,12 @@
         let discountRate = 0; 
         let adminTotalRevenue = 0; 
         
-        // KESHBEK SAQLASH TIZIMI
         let userCashback = localStorage.getItem('mazali_cashback') ? parseInt(localStorage.getItem('mazali_cashback')) : 0;
 
         window.onload = () => {
             const selectBox = document.getElementById('welcome-table-select');
             for(let i = 1; i <= 20; i++) selectBox.innerHTML += `<option value="${i}">${i} - Stol</option>`;
-            
             document.getElementById('cashback-amount').innerText = userCashback.toLocaleString() + " UZS";
-            
             initApp();
         };
 
@@ -401,10 +405,7 @@
 
         function callWaiter() {
             if(currentTableNum === 'Dostavka' || !currentTableNum) return alert("Dostavka holatida ofitsiant chaqirib bo'lmaydi!");
-            
-            // Telegram botga xabar yuborish
             sendTelegramMessage(`🔔 <b>OFITSIANT CHAQIRILDI!</b>\n\nStol raqami: <b>#${currentTableNum}</b>\nIltimos, tezroq yondashing!`);
-            
             allOrders.push({ type: 'call', table: currentTableNum, time: new Date().toLocaleTimeString().slice(0,5), msg: "Ofitsiant yordami kerak!" });
             updateAdminPanel();
             showToast("🔔 Ofitsiant chaqirildi! Tez orada yetib kelishadi.");
@@ -478,15 +479,30 @@
         function updateCartBar() {
             let count = 0; for(let k in cart) count += cart[k].qty;
             const bar = document.getElementById('cart-bar');
-            if(count > 0) { bar.style.display = 'flex'; document.getElementById('bar-total').innerText = calculateTotals().finalTotal.toLocaleString(); } 
+            if(count > 0) { 
+                bar.style.display = 'flex'; 
+                document.getElementById('bar-count').innerText = count;
+                document.getElementById('bar-total').innerText = calculateTotals().finalTotal.toLocaleString(); 
+            } 
             else { bar.style.display = 'none'; closeCartModal(); }
         }
 
         function calculateTotals() {
             let type = document.querySelector('input[name="orderType"]:checked').value;
-            let subTotal = 0; for(let k in cart) subTotal += cart[k].price * cart[k].qty;
-            let extraFee = type === 'dine_in' ? (subTotal * 0.10) : 15000;
+            let subTotal = 0; 
+            for(let k in cart) subTotal += cart[k].price * cart[k].qty;
+            
+            let deliveryFee = 0;
+            if (type === 'delivery') {
+                let locationSelect = document.getElementById('del-location');
+                if (locationSelect && locationSelect.selectedIndex > 0) {
+                    deliveryFee = parseInt(locationSelect.options[locationSelect.selectedIndex].getAttribute('data-price')) || 0;
+                }
+            }
+            
+            let extraFee = type === 'dine_in' ? (subTotal * 0.10) : deliveryFee;
             let feeLabel = type === 'dine_in' ? "Xizmat haqi (10%):" : "Yetkazib berish:";
+            
             let beforeDiscount = subTotal + extraFee;
             let discountAmount = beforeDiscount * discountRate;
             return { subTotal, extraFee, discountAmount, finalTotal: beforeDiscount - discountAmount, feeLabel };
@@ -495,14 +511,12 @@
         function openCartModal() { 
             document.getElementById('cart-modal').style.display = 'flex'; 
             renderCartModal(); 
-            
-            // TAVSIYALAR TIZIMI (Qo'shimcha sotuv)
-            // Agar savatchada ichimlik bo'lmasa, uni taklif qilish:
             let hasDrink = Object.keys(cart).some(item => item.includes("Cola") || item.includes("Choy") || item.includes("Ayron") || item.includes("Moxito"));
             let banner = document.getElementById('rec-banner');
             if(!hasDrink && Object.keys(cart).length > 0) banner.style.display = 'flex';
             else banner.style.display = 'none';
         }
+
         function closeCartModal() { document.getElementById('cart-modal').style.display = 'none'; }
 
         function renderCartModal() {
@@ -526,9 +540,7 @@
         }
 
         function sendTelegramMessage(text) {
-            // Token bo'sh qoldirilgan bo'lsa xato bermasligi uchun tekshiramiz
-            if(!BOT_TOKEN || !CHAT_ID || BOT_TOKEN.includes("BOT_TOKEN")) return; 
-            
+            if(!BOT_TOKEN || !CHAT_ID) return; 
             let url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${CHAT_ID}&text=${encodeURIComponent(text)}&parse_mode=HTML`;
             fetch(url).catch(err => console.error("Telegramga yuborishda xato: ", err));
         }
@@ -539,14 +551,18 @@
             let phone = document.getElementById('cust-phone').value;
             let notes = document.getElementById('order-notes').value;
             
-            let city = '', mahalla = '', house = '', address = '';
+            let address = '';
 
             if(custName.trim() === '') return alert("Iltimos, ismingizni kiriting!");
 
             if (type === 'delivery') {
-                city = document.getElementById('del-city').value; mahalla = document.getElementById('del-mahalla').value; house = document.getElementById('del-house').value;
-                if(city.trim() === '' || mahalla.trim() === '') return alert("Shahar va mahallani kiriting!");
-                address = `${city}, ${mahalla}`; if(house.trim() !== '') address += `, ${house}-uy`;
+                let locationSelect = document.getElementById('del-location');
+                let selectedLocation = locationSelect.value;
+                let house = document.getElementById('del-house').value;
+                
+                if(!selectedLocation) return alert("Iltimos, yetkazib berish hududini tanlang!");
+                address = selectedLocation; 
+                if(house.trim() !== '') address += ` (${house})`;
             } else {
                 address = `Stol: #${currentTableNum}`;
             }
@@ -557,12 +573,10 @@
             let totals = calculateTotals();
             let prepTime = type === 'delivery' ? Math.floor(Math.random() * 20) + 25 : Math.floor(Math.random() * 15) + 10;
             
-            // 5% KESHBEK HISOBLASH VA SAQLASH
             let earnedCashback = Math.floor(totals.finalTotal * 0.05);
             userCashback += earnedCashback;
             localStorage.setItem('mazali_cashback', userCashback);
             
-            // === TELEGRAMGA YUBORILADIGAN XABAR MATNI ===
             let tgMessage = `🚨 <b>YANGI BUYURTMA!</b> 🚨\n\n`;
             tgMessage += `👤 Mijoz ismi: <b>${custName}</b>\n`;
             tgMessage += `📞 Telefon: ${phone ? phone : "Kiritilmadi"}\n`;
@@ -571,21 +585,17 @@
             tgMessage += `💳 To'lov turi: <b>${selectedPayment}</b>\n\n`;
             tgMessage += `🛒 <b>TAOMLAR:</b>\n${orderTextArr.join('\n')}\n\n`;
             
-            if(notes.trim() !== '') tgMessage += `📝 <b>MIJOZ IZOHI / ISTAKLARI:</b>\n<i>${notes}</i>\n\n`;
-            
-            if(totals.discountAmount > 0) tgMessage += `🎁 Promokod (Chegirma): -${totals.discountAmount.toLocaleString()} UZS\n`;
+            if(notes.trim() !== '') tgMessage += `📝 <b>MIJOZ IZOHI:</b>\n<i>${notes}</i>\n\n`;
+            if(totals.discountAmount > 0) tgMessage += `🎁 Chegirma: -${totals.discountAmount.toLocaleString()} UZS\n`;
             tgMessage += `💰 <b>JAMI TO'LOV: ${totals.finalTotal.toLocaleString()} UZS</b>\n`;
 
-            // TELEGRAM FUNKSIYASINI CHAQIRISH
             sendTelegramMessage(tgMessage);
 
-            // Tizim uchun buyurtmalarni (admin panelga) saqlash
             allOrders.push({
                 type: 'order', orderType: type, customer: custName, payment: selectedPayment, table: type === 'dine_in' ? currentTableNum : '-', address: address, phone: phone,
                 items: orderTextArr.join('<br>'), total: totals.finalTotal, time: new Date().toLocaleTimeString().slice(0,5), prepTime: prepTime
             });
 
-            // Tozalash
             cart = {}; discountRate = 0;
             document.getElementById('promo-code').value = ''; document.getElementById('cust-name').value = ''; document.getElementById('cust-phone').value = ''; document.getElementById('order-notes').value = '';
             
@@ -599,11 +609,9 @@
         function resetMenu() {
             document.getElementById('menu-container').style.display = 'block';
             document.getElementById('status-box').style.display = 'none';
-            // Keshbek qayta hisoblanadi (yangilanadi)
             document.getElementById('cashback-amount').innerText = userCashback.toLocaleString() + " UZS";
         }
 
-        // ====== ADMIN PANEL ======
         function loginAdmin() {
             if(document.getElementById('admin-pass').value === '1888') {
                 document.getElementById('login-overlay').style.display = 'none'; document.getElementById('client-section').style.display = 'none'; document.getElementById('admin-section').style.display = 'block'; document.getElementById('admin-pass').value = ''; document.body.classList.remove('dark-mode'); updateAdminPanel();
@@ -611,6 +619,7 @@
         }
 
         function exitAdmin() { document.getElementById('admin-section').style.display = 'none'; document.getElementById('client-section').style.display = 'block'; if(isDarkMode) document.body.classList.add('dark-mode'); }
+        
         function switchAdminTab(tabName) {
             adminCurrentTab = tabName; let btnDine = document.getElementById('tab-dinein'); let btnDel = document.getElementById('tab-delivery');
             if(tabName === 'dine_in') { btnDine.style.background = 'var(--primary)'; btnDine.style.color = 'white'; btnDel.style.background = '#e1e5ee'; btnDel.style.color = 'var(--text-main)'; } 
