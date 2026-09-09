@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nigora's Premium QR Menyu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { 
+            --primary: #f39c12; 
+            --primary-hover: #e67e22;
+            --success: #27ae60; 
+            --warning: #f1c40f; 
+            --dark: #2c3e50; 
+            --bg-color: #f8f9fa; 
+            --card-bg: #ffffff; 
+            --text-main: #2c3e50; 
+            --text-muted: #7f8c8d; 
+            --border-color: #ecf0f1; 
+        }
+        
+        body.dark-mode { 
+            --bg-color: #1a1b1e; 
+            --card-bg: #25262b; 
+            --text-main: #f8f9fa; 
+            --text-muted: #909296; 
+            --border-color: #373a40; 
+        }
+        
+        body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-color); color: var(--text-main); margin: 0; padding: 0; transition: 0.3s background; }
+        
+        #welcome-overlay, #login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-color); z-index: 9999; display: flex; justify-content: center; align-items: center; }
+        #login-overlay { background: rgba(0,0,0,0.8); z-index: 10000; display: none; }
+        .welcome-box, .login-box { background: var(--card-bg); width: 90%; max-width: 400px; padding: 40px 25px; border-radius: 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border: 1px solid var(--border-color); }
+        .input-field { width: 100%; padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); box-sizing: border-box; font-family: 'Montserrat'; background: var(--card-bg); color: var(--text-main); margin-bottom: 15px; font-size: 1rem; outline: none; transition: 0.3s; }
+        .input-field:focus { border-color: var(--primary); }
+        .confirm-btn { width: 100%; background: var(--primary); color: white; padding: 15px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; font-family: 'Montserrat'; font-size: 1rem; transition: 0.2s; box-shadow: 0 4px 15px rgba(243, 156, 18, 0.3); }
+        .confirm-btn:hover { background: var(--primary-hover); transform: translateY(-2px); }
+        
+        .client-header { background: var(--card-bg); padding: 20px 20px; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--border-color); box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .icon-btn { background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-main); width: 40px; height: 40px; border-radius: 12px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .icon-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+        .waiter-btn { background: #ffeaa7; color: #d35400; border: none; padding: 8px 12px; border-radius: 10px; font-weight: 700; font-family: 'Montserrat'; cursor: pointer; font-size: 0.9rem; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        
+        .categories { display: flex; overflow-x: auto; padding: 15px 20px; gap: 10px; background: var(--bg-color); }
+        .categories::-webkit-scrollbar { display: none; }
+        .cat-btn { background: var(--card-bg); border: 1px solid var(--border-color); padding: 10px 20px; border-radius: 30px; cursor: pointer; color: var(--text-muted); font-weight: 600; white-space: nowrap; font-family: 'Montserrat'; transition: 0.3s; }
+        .cat-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 10px rgba(243, 156, 18, 0.3); }
+
+        .container { max-width: 550px; margin: 0 auto; padding: 10px 20px 100px 20px; }
+        .menu-item { background: var(--card-bg); padding: 15px; margin-bottom: 15px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border-color); box-shadow: 0 2px 8px rgba(0,0,0,0.02); transition: 0.3s; }
+        .menu-item:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .item-img { width: 90px; height: 90px; object-fit: cover; border-radius: 12px; margin-right: 15px; position: relative; z-index: 1; }
+        .add-btn { background: var(--bg-color); color: var(--primary); border: 1px solid var(--primary); width: 40px; height: 40px; border-radius: 10px; cursor: pointer; font-size: 1.5rem; transition: 0.2s; display:flex; justify-content:center; align-items:center; }
+        .add-btn:hover { background: var(--primary); color: white; }
+        .fav-btn { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: #ccc; transition: 0.3s; padding:0; margin-bottom: 5px; }
+        .fav-btn.active { color: #e74c3c; }
+
+        .flying-img { position: fixed; z-index: 99999; width: 50px; height: 50px; border-radius: 50%; object-fit: cover; transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1); opacity: 0.8; box-shadow: 0 5px 15px rgba(0,0,0,0.3); pointer-events: none; }
+
+        .stars { display: flex; justify-content: center; gap: 10px; font-size: 2.5rem; color: #dcdde1; cursor: pointer; margin: 15px 0 25px 0; }
+        .star { transition: 0.2s; }
+        .star.active, .star:hover { color: var(--warning); transform: scale(1.1); }
+
+        .cart-bar { position: fixed; bottom: 20px; width: calc(100% - 40px); left: 50%; transform: translateX(-50%); background: var(--dark); color: white; padding: 15px 25px; display: none; justify-content: space-between; align-items: center; border-radius: 16px; z-index: 20; box-shadow: 0 10px 25px rgba(0,0,0,0.2); box-sizing: border-box; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 30; justify-content: center; align-items: flex-end; backdrop-filter: blur(5px); }
+        .cart-modal { background: var(--card-bg); width: 100%; max-width: 550px; padding: 30px 25px; border-radius: 25px 25px 0 0; max-height: 90vh; overflow-y: auto; box-sizing: border-box; }
+
+        .cashback-box { background: linear-gradient(135deg, #ff9f43, #ff7f50); color: white; padding: 15px; border-radius: 12px; margin-bottom: 20px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 10px rgba(255, 127, 80, 0.3); }
+        
+        .payment-methods { display: flex; gap: 10px; margin-bottom: 20px; }
+        .pay-btn { flex: 1; padding: 12px 5px; border: 2px solid var(--border-color); border-radius: 12px; text-align: center; font-weight: 600; cursor: pointer; transition: 0.2s; color: var(--text-muted); font-size: 0.9rem; display: flex; align-items: center; justify-content: center; gap: 5px; background: var(--card-bg); }
+        .pay-btn.active-naqd { border-color: #2ed573; color: #2ed573; background: rgba(46, 213, 115, 0.05); }
+        .pay-btn.active-payme { border-color: #3498db; color: #3498db; background: rgba(52, 152, 219, 0.05); }
+        .pay-btn.active-click { border-color: #00a8ff; color: #00a8ff; background: rgba(0, 168, 255, 0.05); }
+
+        .rec-banner { background: #fff3cd; color: #856404; padding: 15px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #ffeeba; font-weight: 500; font-size: 0.9rem; }
+
+        .qty-controls { display: flex; align-items: center; gap: 10px; background: var(--bg-color); padding: 5px; border-radius: 10px; border: 1px solid var(--border-color); }
+        .qty-btn { background: var(--card-bg); border: none; width: 25px; height: 25px; border-radius: 6px; cursor: pointer; font-weight: bold; font-family: 'Montserrat'; color: var(--text-main); }
+
+        .timeline-track { display: flex; justify-content: space-between; margin: 30px 0; position: relative; }
+        .timeline-track::before { content: ''; position: absolute; top: 15px; left: 0; width: 100%; height: 4px; background: var(--border-color); z-index: 1; }
+        .step { position: relative; z-index: 2; text-align: center; font-size: 0.8rem; color: var(--text-muted); width: 50%; font-weight: 500; }
+        .step-icon { width: 35px; height: 35px; background: var(--card-bg); border: 2px solid var(--border-color); border-radius: 50%; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; transition: 0.3s; }
+        .step.active .step-icon { background: var(--primary); border-color: var(--primary); color: white; box-shadow: 0 0 15px rgba(243, 156, 18, 0.4); }
+        .step.active { color: var(--primary); font-weight: 700; }
+
+        #admin-section { display: none; min-height: 100vh; background: var(--bg-color); }
+        .admin-header { background: var(--dark); color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .order-card { background: var(--card-bg); padding: 20px; margin: 15px 20px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid var(--border-color); }
+    </style>
+</head>
+<body>
+
+    <!-- KIRISH -->
+    <div id="welcome-overlay">
+        <div class="welcome-box">
+            <h1 style="margin-top:0; color:var(--text-main); font-weight:700;">NIGORA'S</h1>
+            <p style="color:var(--text-muted); margin-bottom:25px; font-size:0.9rem;">Premium Restaurant</p>
+            
+            <select id="lang-select" class="input-field" onchange="changeLang()" style="text-align:center;">
+                <option value="uz">🇺🇿 O'zbek tili</option>
+                <option value="ru">🇷🇺 Русский язык</option>
+            </select>
+            
+            <select id="welcome-table-select" class="input-field" style="text-align:center;">
+                <option value="" disabled selected>-- Stol raqamini tanlang --</option>
+            </select>
+            
+            <button class="confirm-btn" onclick="startDineIn()">🍽️ Menyu ko'rish</button>
+            
+            <div style="margin-top:25px; color:var(--text-muted); cursor:pointer; font-weight:500; font-size: 0.85rem;" onclick="document.getElementById('login-overlay').style.display='flex'">Xodimlar uchun kirish 🔒</div>
+        </div>
+    </div>
+
+    <!-- MIJOZ -->
+    <div id="client-section">
+        <div class="client-header">
+            <div class="header-top">
+                <h2 style="margin:0; font-weight:700; font-size:1.4rem; display:flex; align-items:center; gap:5px;">
+                    NIGORA'S <span id="display-table-num" style="font-size:0.8rem; color:var(--primary); font-weight:600;"></span>
+                </h2>
+                <div style="display:flex; gap:10px; align-items:center;">
+                    <button class="waiter-btn" onclick="callWaiter()" id="t-waiter-btn">🔔</button>
+                    <button class="waiter-btn" onclick="openRatingModal()" style="color:var(--warning); background:#fff3cd; font-size:1rem;">⭐</button>
+                    <button class="icon-btn" onclick="openProfile()">👤</button>
+                    <button class="icon-btn" onclick="toggleTheme()" id="theme-btn">🌙</button>
+                </div>
+            </div>
+            <input type="text" id="search-input" class="input-field" style="margin-bottom:0;" placeholder="🔍 Taom qidirish..." onkeyup="renderMenu()">
+        </div>
+
+        <div class="categories" id="category-container"></div>
+
+        <div class="container">
+            <!-- Tracking Oynasi -->
+            <div id="status-box" style="display:none; text-align: center; padding: 40px 20px; background:var(--card-bg); border-radius:20px; margin-top:20px; border: 1px solid var(--border-color);">
+                <h3 style="color:var(--primary); margin: 0 0 10px 0; font-size: 1.5rem;" id="t-order-title">🎉 Buyurtma qabul qilindi!</h3>
+                
+                <div class="timeline-track">
+                    <div class="step active" id="step-1"><div class="step-icon">📝</div><span id="t-step1">Qabul qilindi</span></div>
+                    <div class="step" id="step-2"><div class="step-icon">👨‍🍳</div><span id="t-step2">Tayyorlanmoqda</span></div>
+                </div>
+                
+                <button onclick="resetMenu()" class="confirm-btn" style="background:var(--bg-color); color:var(--text-main); margin-top:30px; border:1px solid var(--border-color); box-shadow:none;" id="t-back-btn">Yana narsa qo'shish</button>
+            </div>
+
+            <div id="menu-container"></div>
+        </div>
+
+        <div class="cart-bar" id="cart-bar">
+            <div><strong id="bar-total" style="font-size: 1.3rem;">0</strong> UZS</div>
+            <button onclick="openCartModal()" style="background:var(--primary); border:none; padding:12px 25px; border-radius:12px; font-weight:700; color:white; font-family:'Montserrat'; cursor:pointer;" id="t-cart-btn">Savatcha</button>
+        </div>
+    </div>
+
+    <!-- BAHOLASH MODALI -->
+    <div class="modal-overlay" id="rating-modal">
+        <div class="cart-modal" style="text-align: center;">
+            <span style="float:right; cursor:pointer; font-size:2rem; color:var(--text-muted); line-height: 1;" onclick="closeRatingModal()">&times;</span>
+            <h2 style="margin-top:0; font-weight:700;">Xizmatni baholang</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Ofitsiantimiz ishi sizga yoqdimi?</p>
+            
+            <div class="stars" id="star-container">
+                <span class="star" onclick="setRating(1)">★</span>
+                <span class="star" onclick="setRating(2)">★</span>
+                <span class="star" onclick="setRating(3)">★</span>
+                <span class="star" onclick="setRating(4)">★</span>
+                <span class="star" onclick="setRating(5)">★</span>
+            </div>
+            
+            <button class="confirm-btn" onclick="submitRating()">Bahoni yuborish</button>
+        </div>
+    </div>
+
+    <!-- SHAXSIY KABINET MODALI -->
+    <div class="modal-overlay" id="profile-modal">
+        <div class="cart-modal">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 25px;">
+                <h2 style="margin:0; font-weight:700;">Shaxsiy Kabinet</h2>
+                <span style="font-size:2rem; cursor:pointer; color:var(--text-muted); line-height: 1;" onclick="document.getElementById('profile-modal').style.display='none'">&times;</span>
+            </div>
+            <div class="cashback-box" style="background: linear-gradient(135deg, #1abc9c, #2ecc71);">
+                <span>Jami yig'ilgan keshbek:</span>
+                <span id="profile-cashback">0 UZS</span>
+            </div>
+            <h3 style="margin-top:0;">Mening buyurtmalarim:</h3>
+            <div id="profile-history"></div>
+        </div>
+    </div>
+
+    <!-- SAVATCHA MODALI -->
+    <div class="modal-overlay" id="cart-modal">
+        <div class="cart-modal">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+                <h2 style="margin:0; font-weight:700;">Sizning buyurtmangiz</h2>
+                <span style="font-size:2rem; cursor:pointer; color:var(--text-muted); line-height: 1;" onclick="closeCartModal()">&times;</span>
+            </div>
+            
+            <div class="cashback-box">
+                <span>💰 Sizning balansingiz:</span>
+                <span id="cashback-amount">0 UZS</span>
+            </div>
+            
+            <input type="text" id="cust-name" class="input-field" placeholder="👤 Ismingizni kiriting">
+            <input type="tel" id="cust-phone" class="input-field" placeholder="📞 Telefon raqamingiz (+998901234567)" maxlength="13" oninput="formatPhone(this)">
+            
+            <div id="dinein-fields">
+                <select id="table-select" class="input-field" onchange="updateCurrentTable(this.value)">
+                    <option value="" disabled selected>🍽️ Stol raqamini tanlang</option>
+                </select>
+            </div>
+
+            <div style="font-weight: 600; font-size: 0.95rem; margin-bottom: 10px;">To'lov usuli:</div>
+            <div class="payment-methods">
+                <div class="pay-btn active-naqd" id="pay-naqd" onclick="setPayment('Naqd')">💵 Naqd</div>
+                <div class="pay-btn" id="pay-payme" onclick="setPayment('Payme')">🔵 Payme</div>
+                <div class="pay-btn" id="pay-click" onclick="setPayment('Click')">💠 Click</div>
+            </div>
+
+            <div class="rec-banner" id="rec-banner">
+                <span>🥤 Issiq kunda salqin ichimlik qo'shmaysizmi?</span>
+                <button style="background:#ff4757; color:white; border:none; padding:8px 15px; border-radius:8px; cursor:pointer; font-weight:bold;" onclick="addDrinkRecommendation(this)">Qo'shish</button>
+            </div>
+
+            <div id="cart-items-list" style="margin-bottom:20px;"></div>
+            
+            <div style="background: var(--card-bg); padding: 15px; border-radius: 12px; margin-bottom: 20px; font-weight: 600; border: 1px solid var(--border-color);">
+                <div style="display:flex; justify-content:space-between; margin-bottom: 10px; color: var(--text-muted);">
+                    <span>Jami summa:</span>
+                    <span id="modal-subtotal">0 UZS</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size: 1.2rem; color: var(--text-main); border-top: 1px dashed var(--border-color); padding-top: 10px; margin-top: 10px;">
+                    <span>To'lanadigan summa:</span>
+                    <span id="modal-final-total" style="color: var(--primary);">0 UZS</span>
+                </div>
+            </div>
+
+            <button class="confirm-btn" onclick="placeOrder()" id="btn-confirm-order">Buyurtmani Tasdiqlash</button>
+        </div>
+    </div>
+
+    <!-- ADMIN KIRISH -->
+    <div id="login-overlay">
+        <div class="login-box">
+            <span style="float:right; cursor:pointer; font-size:1.5rem; color:var(--text-muted);" onclick="this.parentElement.parentElement.style.display='none'">&times;</span>
+            <h2 style="margin-top:0;">Xodimlar Tizimi</h2>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:20px;">1888 (Kassir), 2222 (Oshpaz)</p>
+            <input type="password" id="admin-pass" class="input-field" placeholder="Maxfiy parol">
+            <button onclick="loginAdmin()" class="confirm-btn" style="background: var(--dark); box-shadow:none;">Tizimga Kirish</button>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div id="admin-section">
+        <div class="admin-header">
+            <h2 style="margin:0;" id="admin-role-title">Kassa</h2>
+            <div style="cursor:pointer; font-weight:600;" onclick="exitAdmin()">Chiqish ➔</div>
+        </div>
+        <div id="admin-orders-container"></div>
+    </div>
+
+    <script>
+        function safeGet(key, def) { try { return localStorage.getItem(key) || def; } catch(e) { return def; } }
+        function safeSet(key, val) { try { localStorage.setItem(key, val); } catch(e) {} }
+        
+        const BOT_TOKEN = "8873548786:AAEQcy70Qo6kbqHYYMVS2KU4g-jfzni8mVA"; 
+        const CHAT_ID = "5955037879";
+
+        function sendTelegramMessage(text) {
+            if(!BOT_TOKEN || !CHAT_ID) return; 
+            let url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${CHAT_ID}&text=${encodeURIComponent(text)}&parse_mode=HTML`;
+            fetch(url).catch(err => console.log(err));
+        }
+
+        let menuData = [
+            { id: 1, name: "Palov", nameRu: "Плов", price: 38000, category: "Taomlar", image: "https://images.unsplash.com/photo-1574484284002-952d92456975?w=300" },
+            { id: 2, name: "Manti", nameRu: "Манты", price: 35000, category: "Taomlar", image: "https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=300" },
+            { id: 3, name: "Shashlik", nameRu: "Шашлык", price: 20000, category: "Taomlar", image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=300" },
+            { id: 4, name: "Qozon kabob", nameRu: "Казан кебаб", price: 60000, category: "Taomlar", image: "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=300" },
+            { id: 5, name: "Lag'mon", nameRu: "Лагман", price: 38000, category: "Taomlar", image: "https://images.unsplash.com/photo-1552611052-33e04de081de?w=300" },
+            { id: 6, name: "Somsa", nameRu: "Самса", price: 12000, category: "Taomlar", image: "https://images.unsplash.com/photo-1628840042765-356cda07504e?w=300" },
+            { id: 7, name: "Norin", nameRu: "Нарын", price: 45000, category: "Taomlar", image: "https://images.unsplash.com/photo-1543339308-43e59d6b73a6?w=300" },
+            { id: 8, name: "Qovurma lag'mon", nameRu: "Жареный лагман", price: 40000, category: "Taomlar", image: "https://images.unsplash.com/photo-1585032226651-759b368d7246?w=300" },
+            { id: 9, name: "Steyk", nameRu: "Стейк", price: 110000, category: "Taomlar", image: "https://images.unsplash.com/photo-1600891964092-4316c288032e?w=300" },
+            { id: 10, name: "Non-kabob", nameRu: "Нон-кебаб", price: 30000, category: "Taomlar", image: "https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?w=300" },
+
+            { id: 11, name: "Lavash", nameRu: "Лаваш", price: 30000, category: "Fast Food", image: "https://images.unsplash.com/photo-1626804475297-41609ea160eb?w=300" },
+            { id: 12, name: "Gamburger", nameRu: "Гамбургер", price: 28000, category: "Fast Food", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300" },
+            { id: 13, name: "Chizburger", nameRu: "Чизбургер", price: 32000, category: "Fast Food", image: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=300" },
+            { id: 14, name: "Klab sendvich", nameRu: "Клаб сэндвич", price: 35000, category: "Fast Food", image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=300" },
+            { id: 15, name: "Hot-dog", nameRu: "Хот-дог", price: 15000, category: "Fast Food", image: "https://images.unsplash.com/photo-1598514982205-f36b96d1e8d4?w=300" },
+            { id: 16, name: "Donar (Kebab)", nameRu: "Донер", price: 42000, category: "Fast Food", image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=300" },
+            { id: 17, name: "Tovuq qanotchalari", nameRu: "Крылышки", price: 35000, category: "Fast Food", image: "https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=300" },
+            { id: 18, name: "Naggets", nameRu: "Наггетсы", price: 25000, category: "Fast Food", image: "https://images.unsplash.com/photo-1562967914-608f82629710?w=300" },
+            { id: 19, name: "Pizza (O'rtacha)", nameRu: "Пицца", price: 80000, category: "Fast Food", image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=300" },
+            { id: 20, name: "Kartoshka fri", nameRu: "Картофель фри", price: 15000, category: "Fast Food", image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=300" },
+
+            { id: 21, name: "Achchiq-chuchuk", nameRu: "Шакароб", price: 12000, category: "Salatlar", image: "https://images.unsplash.com/photo-1592417817098-8fd3d9eb14a5?w=300" },
+            { id: 22, name: "Sezar", nameRu: "Цезарь", price: 45000, category: "Salatlar", image: "https://images.unsplash.com/photo-1550304943-4f24f54ddde9?w=300" },
+            { id: 23, name: "Olivye", nameRu: "Оливье", price: 32000, category: "Salatlar", image: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=300" },
+            { id: 24, name: "Yunancha", nameRu: "Греческий", price: 38000, category: "Salatlar", image: "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=300" },
+            { id: 25, name: "Erkaklar kaprizi", nameRu: "Мужской каприз", price: 45000, category: "Salatlar", image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300" },
+            { id: 26, name: "Funchoza", nameRu: "Фунчоза", price: 38000, category: "Salatlar", image: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=300" },
+            { id: 27, name: "Bahor salati", nameRu: "Весенний", price: 20000, category: "Salatlar", image: "https://images.unsplash.com/photo-1505253716362-afaea1d3d1af?w=300" },
+            { id: 28, name: "Taycha salat", nameRu: "Тайский салат", price: 50000, category: "Salatlar", image: "https://images.unsplash.com/photo-1511690656952-34342bb7c2f2?w=300" },
+            { id: 29, name: "Krabli salat", nameRu: "Крабовый", price: 30000, category: "Salatlar", image: "https://images.unsplash.com/photo-1574484284002-952d92456975?w=300" },
+            { id: 30, name: "Qizilcha (Yong'oq)", nameRu: "Свекольный", price: 20000, category: "Salatlar", image: "https://images.unsplash.com/photo-1564834724105-918b73d1b9e0?w=300" },
+
+            { id: 31, name: "Qora choy", nameRu: "Черный чай", price: 8000, category: "Ichimliklar", image: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=300" },
+            { id: 32, name: "Ko'k choy", nameRu: "Зеленый чай", price: 8000, category: "Ichimliklar", image: "https://images.unsplash.com/photo-1558160074-4d7d8bdf4256?w=300" },
+            { id: 33, name: "Qahva (Kapuchino)", nameRu: "Капучино", price: 20000, category: "Ichimliklar", image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=300" },
+            { id: 34, name: "Ayron", nameRu: "Айран", price: 8000, category: "Ichimliklar", image: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=300" },
+            { id: 35, name: "Uy kompoti", nameRu: "Компот", price: 20000, category: "Ichimliklar", image: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=300" },
+            { id: 36, name: "Mevali limonad", nameRu: "Лимонад", price: 32000, category: "Ichimliklar", image: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=300" },
+            { id: 37, name: "Moxito", nameRu: "Мохито", price: 28000, category: "Ichimliklar", image: "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=300" },
+            { id: 38, name: "Milksheyk", nameRu: "Милкшейк", price: 28000, category: "Ichimliklar", image: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=300" },
+            { id: 39, name: "Smuzi", nameRu: "Смузи", price: 32000, category: "Ichimliklar", image: "https://images.unsplash.com/photo-1505252585461-04db1eb84625?w=300" },
+            { id: 40, name: "Coca Cola 1L", nameRu: "Кола 1Л", price: 14000, category: "Ichimliklar", image: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=300" },
+
+            { id: 41, name: "Paxlava", nameRu: "Пахлава", price: 20000, category: "Shirinliklar", image: "https://images.unsplash.com/photo-1599818816480-49655f4107bc?w=300" },
+            { id: 42, name: "Tiramisu", nameRu: "Тирамису", price: 38000, category: "Shirinliklar", image: "https://images.unsplash.com/photo-1571115177098-24ec42ed204d?w=300" },
+            { id: 43, name: "Chizkeyk", nameRu: "Чизкейк", price: 38000, category: "Shirinliklar", image: "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=300" },
+            { id: 44, name: "Medovik", nameRu: "Медовик", price: 28000, category: "Shirinliklar", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=300" },
+            { id: 45, name: "Napaleon", nameRu: "Наполеон", price: 28000, category: "Shirinliklar", image: "https://images.unsplash.com/photo-1587314168485-3236d6710814?w=300" },
+            { id: 46, name: "Shokoladli fondant", nameRu: "Фондан", price: 40000, category: "Shirinliklar", image: "https://images.unsplash.com/photo-1624353365286-3f8d62daad51?w=300" },
+            { id: 47, name: "Muzqaymoq", nameRu: "Мороженое", price: 18000, category: "Shirinliklar", image: "https://images.unsplash.com/photo-1563805042-7684c8a9e9ce?w=300" },
+            { id: 48, name: "Ekler", nameRu: "Эклер", price: 15000, category: "Shirinliklar", image: "https://images.unsplash.com/photo-1612203985729-70726954388c?w=300" },
+            { id: 49, name: "Brauni", nameRu: "Брауни", price: 32000, category: "Shirinliklar", image: "https://images.unsplash.com/photo-1589524021200-d8cb8452309f?w=300" },
+            { id: 50, name: "Mevali tartletka", nameRu: "Тарталетка", price: 20000, category: "Shirinliklar", image: "https://images.unsplash.com/photo-1519915028121-7d3463d20b13?w=300" }
+        ];
+
+        let allOrders = [];
+        let favorites = [];
+        let myOrderHistory = [];
+        
+        try { 
+            allOrders = JSON.parse(safeGet('mazali_orders', '[]')); 
+            if(!Array.isArray(allOrders)) allOrders = [];
+        } catch(e) { allOrders = []; }
+        
+        try { 
+            favorites = JSON.parse(safeGet('mazali_favorites', '[]')); 
+            if(!Array.isArray(favorites)) favorites = [];
+        } catch(e) { favorites = []; }
+        
+        try { 
+            myOrderHistory = JSON.parse(safeGet('mazali_my_history', '[]')); 
+            if(!Array.isArray(myOrderHistory)) myOrderHistory = [];
+        } catch(e) { myOrderHistory = []; }
+        
+        const categories = ["Barchasi", "Sevimlilar ❤️", "Taomlar", "Fast Food", "Salatlar", "Ichimliklar", "Shirinliklar"];
+        let cart = {}; 
+        let currentCategory = 'Barchasi';
+        let currentTableNum = null; 
+        let currentLang = 'uz';
+        let activeRole = ''; 
+        let clientOrderId = safeGet('my_last_order', null); 
+        let currentRating = 0;
+        
+        let paymentMethod = 'Naqd';
+        let userCashback = parseInt(safeGet('mazali_cashback', '0')) || 0;
+
+        const i18n = {
+            uz: { search: "🔍 Taom qidirish...", cart: "Savatcha", empty: "Taom topilmadi", call: "🔔", s1: "Qabul", s2: "Tayyorlanmoqda" },
+            ru: { search: "🔍 Поиск блюд...", cart: "Корзина", empty: "Блюдо не найдено", call: "🔔", s1: "Принят", s2: "Готовится" }
+        };
+
+        window.addEventListener('load', () => { 
+            if(safeGet('mazali_theme') === 'dark') {
+                document.body.classList.add('dark-mode');
+            }
+
+            const tSelect = document.getElementById('table-select');
+            const wSelect = document.getElementById('welcome-table-select');
+            if(tSelect && wSelect) {
+                for(let i = 1; i <= 20; i++) {
+                    tSelect.innerHTML += `<option value="${i}">${i} - Stol</option>`;
+                    wSelect.innerHTML += `<option value="${i}">${i} - Stol</option>`;
+                }
+            }
+            
+            let cbElem1 = document.getElementById('cashback-amount');
+            let cbElem2 = document.getElementById('profile-cashback');
+            if(cbElem1) cbElem1.innerText = userCashback.toLocaleString() + " UZS";
+            if(cbElem2) cbElem2.innerText = userCashback.toLocaleString() + " UZS";
+            
+            renderCategories(); 
+            renderMenu(); 
+            if(clientOrderId) checkMyOrderStatus(); 
+        });
+
+        function formatPhone(input) {
+            input.value = input.value.replace(/[^0-9+]/g, '');
+        }
+
+        function changeLang() {
+            currentLang = document.getElementById('lang-select').value;
+            document.getElementById('search-input').placeholder = i18n[currentLang].search;
+            document.getElementById('t-cart-btn').innerText = i18n[currentLang].cart;
+            document.getElementById('t-waiter-btn').innerText = i18n[currentLang].call;
+            document.getElementById('t-step1').innerText = i18n[currentLang].s1;
+            document.getElementById('t-step2').innerText = i18n[currentLang].s2;
+            renderCategories(); renderMenu();
+        }
+
+        function startDineIn() {
+            let v = document.getElementById('welcome-table-select').value;
+            if(!v) return alert("Stol raqamini tanlang!");
+            currentTableNum = v;
+            document.getElementById('display-table-num').innerText = `(#${v})`;
+            document.getElementById('welcome-overlay').style.display = 'none';
+        }
+
+        function toggleTheme() { 
+            document.body.classList.toggle('dark-mode'); 
+            let isDark = document.body.classList.contains('dark-mode');
+            safeSet('mazali_theme', isDark ? 'dark' : 'light');
+        }
+
+        function callWaiter() {
+            if(!currentTableNum) return;
+            sendTelegramMessage(`🔔 <b>OFITSIANT CHAQIRILDI!</b>\n\nStol raqami: <b>#${currentTableNum}</b>\nIltimos, tezroq yondashing!`);
+            alert(currentLang === 'uz' ? "🔔 Ofitsiant chaqirildi! Tez orada yetib kelishadi." : "🔔 Официант вызван!");
+        }
+
+        function openRatingModal() {
+            if(!currentTableNum) return;
+            document.getElementById('rating-modal').style.display = 'flex';
+        }
+
+        function closeRatingModal() {
+            document.getElementById('rating-modal').style.display = 'none';
+            currentRating = 0;
+            document.querySelectorAll('.star').forEach(s => s.classList.remove('active'));
+        }
+
+        function setRating(val) {
+            currentRating = val;
+            let stars = document.querySelectorAll('.star');
+            stars.forEach((s, index) => {
+                if(index < val) s.classList.add('active');
+                else s.classList.remove('active');
+            });
+        }
+
+        function submitRating() {
+            if(currentRating === 0) return alert("Iltimos, yulduzchalardan birini tanlang!");
+            sendTelegramMessage(`🌟 <b>XODIM BAHOLANDI!</b>\n\nStol raqami: <b>#${currentTableNum}</b>\nBaho: <b>${currentRating} / 5 yulduz</b> ⭐`);
+            alert("Rahmat! Fikringiz qabul qilindi.");
+            closeRatingModal();
+        }
+
+        function openProfile() {
+            document.getElementById('profile-modal').style.display = 'flex';
+            let cont = document.getElementById('profile-history');
+            cont.innerHTML = '';
+            
+            if(myOrderHistory.length === 0) {
+                cont.innerHTML = '<p style="color:var(--text-muted); text-align:center;">Hali buyurtma bermagansiz.</p>';
+            } else {
+                myOrderHistory.slice().reverse().forEach(o => {
+                    cont.innerHTML += `<div style="border:1px solid var(--border-color); padding:15px; margin-bottom:10px; border-radius:12px; background:var(--card-bg);">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:5px; color:var(--text-muted); font-size:0.9rem;">
+                            <b>ID: ${o.id.toString().slice(-4)}</b> <span>${o.time}</span>
+                        </div>
+                        <div style="color:var(--primary); font-weight:700; font-size:1.1rem; margin-bottom:5px;">
+                            ${o.total.toLocaleString()} UZS
+                        </div>
+                        <div style="font-size:0.9rem; margin-bottom:5px; color:var(--text-main);">
+                            ${o.itemsStr}
+                        </div>
+                        <div style="font-weight:bold; color:${o.status === 'done' ? 'var(--success)' : 'var(--warning)'};">
+                            ${o.status === 'done' ? '✅ Bajarilgan' : '⏳ Tayyorlanmoqda'}
+                        </div>
+                    </div>`;
+                });
+            }
+        }
+
+        function renderCategories() {
+            const cont = document.getElementById('category-container'); cont.innerHTML = '';
+            categories.forEach(cat => {
+                let btn = document.createElement('button');
+                btn.className = `cat-btn ${cat === currentCategory ? 'active' : ''}`;
+                btn.innerText = cat;
+                btn.onclick = () => { currentCategory = cat; renderCategories(); renderMenu(); };
+                cont.appendChild(btn);
+            });
+        }
+
+        function renderMenu() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const cont = document.getElementById('menu-container'); cont.innerHTML = '';
+            let count = 0;
+
+            menuData.forEach(item => {
+                let itemName = currentLang === 'uz' ? item.name : (item.nameRu || item.name);
+                let isFav = favorites.includes(item.id);
+                
+                let showItem = false;
+                if (currentCategory === 'Barchasi') showItem = true;
+                else if (currentCategory === 'Sevimlilar ❤️') showItem = isFav;
+                else if (item.category === currentCategory) showItem = true;
+
+                if (showItem && itemName.toLowerCase().includes(query)) {
+                    count++;
+                    cont.innerHTML += `
+                        <div class="menu-item">
+                            <div style="display:flex; flex:1; align-items:center;">
+                                <img src="${item.image}" class="item-img" id="img-${item.id}">
+                                <div>
+                                    <h3 style="margin:0 0 5px; font-weight:600;">${itemName}</h3>
+                                    <div style="color:var(--primary); font-weight:700; font-size:1.1rem;">${item.price.toLocaleString()} UZS</div>
+                                </div>
+                            </div>
+                            <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+                                <button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFav(${item.id})">${isFav ? '❤️' : '🤍'}</button>
+                                <button class="add-btn" onclick="addToCart(${item.id}, this)">+</button>
+                            </div>
+                        </div>`;
+                }
+            });
+            if(count === 0) cont.innerHTML = `<p style="text-align:center; color:var(--text-muted); margin-top:30px;">${i18n[currentLang].empty}</p>`;
+        }
+
+        function toggleFav(id) {
+            if(favorites.includes(id)) {
+                favorites = favorites.filter(f => f !== id);
+            } else {
+                favorites.push(id);
+            }
+            safeSet('mazali_favorites', JSON.stringify(favorites));
+            renderMenu();
+        }
+
+        function addToCart(id, btnElement) {
+            try {
+                let img = document.getElementById('img-' + id);
+                let cartBtn = document.getElementById('cart-bar');
+                if(img && cartBtn && btnElement) {
+                    let clone = img.cloneNode();
+                    let rect = img.getBoundingClientRect();
+                    
+                    clone.className = 'flying-img';
+                    clone.style.left = rect.left + 'px';
+                    clone.style.top = rect.top + 'px';
+                    document.body.appendChild(clone);
+                    
+                    setTimeout(() => {
+                        let cartRect = cartBtn.getBoundingClientRect();
+                        clone.style.left = (cartRect.left + cartRect.width / 2 - 10) + 'px';
+                        clone.style.top = (cartRect.top + 10) + 'px';
+                        clone.style.width = '20px';
+                        clone.style.height = '20px';
+                        clone.style.opacity = '0';
+                    }, 10);
+                    
+                    setTimeout(() => { if (clone.parentNode) clone.parentNode.removeChild(clone); }, 800);
+                }
+            } catch (e) { }
+
+            let item = menuData.find(m => m.id === id);
+            if(cart[id]) cart[id].qty++; else cart[id] = { id: id, name: item.name, price: item.price, qty: 1 };
+            updateCartBar();
+        }
+
+        function changeQty(id, delta) {
+            if(cart[id]) {
+                cart[id].qty += delta;
+                if(cart[id].qty <= 0) delete cart[id];
+                updateCartBar();
+                renderCartModalItems();
+            }
+        }
+
+        function updateCartBar() {
+            let total = 0, items = 0;
+            for(let k in cart) { total += cart[k].price * cart[k].qty; items += cart[k].qty; }
+            document.getElementById('bar-total').innerText = total.toLocaleString();
+            document.getElementById('cart-bar').style.display = items > 0 ? 'flex' : 'none';
+            if(items === 0) closeCartModal();
+        }
+
+        function updateCurrentTable(val) {
+            currentTableNum = val;
+            document.getElementById('display-table-num').innerText = `(#${val})`;
+        }
+
+        function openCartModal() {
+            document.getElementById('cart-modal').style.display = 'flex';
+            
+            let hasDrink = Object.values(cart).some(c => {
+                let m = menuData.find(x => x.id === c.id);
+                return m && m.category === "Ichimliklar";
+            });
+            document.getElementById('rec-banner').style.display = hasDrink ? 'none' : 'flex';
+            
+            if(currentTableNum) {
+                document.getElementById('table-select').value = currentTableNum;
+            }
+            renderCartModalItems();
+        }
+        
+        function closeCartModal() { document.getElementById('cart-modal').style.display = 'none'; }
+
+        function renderCartModalItems() {
+            const list = document.getElementById('cart-items-list'); list.innerHTML = '';
+            let total = 0;
+            
+            for(let k in cart) {
+                total += cart[k].price * cart[k].qty;
+                list.innerHTML += `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; background:var(--bg-color); padding:15px; border-radius:12px; border:1px solid var(--border-color); box-shadow:0 2px 8px rgba(0,0,0,0.02);">
+                    <div>
+                        <b style="font-size:1.05rem;">${cart[k].name}</b><br>
+                        <small style="color:var(--text-muted);">${cart[k].price.toLocaleString()} UZS</small>
+                    </div>
+                    <div class="qty-controls">
+                        <button class="qty-btn" onclick="changeQty(${cart[k].id}, -1)">-</button>
+                        <b style="width:25px; text-align:center;">${cart[k].qty}</b>
+                        <button class="qty-btn" onclick="changeQty(${cart[k].id}, 1)">+</button>
+                    </div>
+                </div>`;
+            }
+            
+            document.getElementById('modal-subtotal').innerText = total.toLocaleString() + ' UZS';
+            document.getElementById('modal-final-total').innerText = total.toLocaleString() + ' UZS';
+        }
+
+        function setPayment(method) {
+            paymentMethod = method;
+            document.querySelectorAll('.pay-btn').forEach(b => b.className = 'pay-btn');
+            
+            if(method === 'Naqd') document.getElementById('pay-naqd').classList.add('active-naqd');
+            if(method === 'Payme') document.getElementById('pay-payme').classList.add('active-payme');
+            if(method === 'Click') document.getElementById('pay-click').classList.add('active-click');
+        }
+
+        function addDrinkRecommendation(btn) {
+            addToCart(40, null); 
+            btn.parentElement.style.display = 'none';
+            renderCartModalItems();
+        }
+
+        function placeOrder() {
+            let name = document.getElementById('cust-name').value;
+            let phone = document.getElementById('cust-phone').value;
+            let phoneOnlyNums = phone.replace(/[^0-9]/g, '');
+            let tbl = document.getElementById('table-select').value;
+
+            if(!tbl) return alert("Stolni tanlang!");
+            if(!name) return alert("Ismingizni kiriting!");
+            if(!phone || phoneOnlyNums.length < 9) return alert("Iltimos, to'g'ri telefon raqam kiriting! (kamida 9 ta raqam)");
+
+            let total = 0; let orderItems = []; let tgItems = [];
+            for(let k in cart) {
+                total += cart[k].price * cart[k].qty;
+                orderItems.push(`${cart[k].qty}x ${cart[k].name}`);
+                tgItems.push(`➖ <b>${cart[k].qty}x</b> ${cart[k].name}`);
+            }
+            
+            let earned = Math.floor(total * 0.05);
+            userCashback += earned;
+            safeSet('mazali_cashback', userCashback);
+            
+            let cbElem = document.getElementById('profile-cashback');
+            if(cbElem) cbElem.innerText = userCashback.toLocaleString() + " UZS";
+
+            let tgMessage = `🚨 <b>YANGI BUYURTMA (RESTORAN)!</b> 🚨\n\n`;
+            tgMessage += `👤 Mijoz: <b>${name}</b>\n`;
+            tgMessage += `📞 Telefon: ${phone}\n`;
+            tgMessage += `🍽 Stol raqami: <b>#${tbl}</b>\n`;
+            tgMessage += `💳 To'lov usuli: <b>${paymentMethod}</b>\n\n`;
+            tgMessage += `🛒 <b>TAOMLAR:</b>\n${tgItems.join('\n')}\n\n`;
+            tgMessage += `💰 <b>JAMI: ${total.toLocaleString()} UZS</b>\n`;
+
+            sendTelegramMessage(tgMessage);
+
+            let newOrder = {
+                id: Date.now(), customer: name, table: tbl, itemsStr: orderItems.join(', '), total: total, status: 'new', time: new Date().toLocaleTimeString().slice(0,5)
+            };
+
+            allOrders.push(newOrder);
+            clientOrderId = newOrder.id;
+            
+            myOrderHistory.push(newOrder);
+            safeSet('mazali_my_history', JSON.stringify(myOrderHistory));
+
+            safeSet('my_last_order', clientOrderId);
+            safeSet('mazali_orders', JSON.stringify(allOrders));
+
+            cart = {}; 
+            updateCartBar(); closeCartModal();
+            checkMyOrderStatus();
+        }
+
+        function checkMyOrderStatus() {
+            let myOrder = allOrders.find(o => o.id == clientOrderId);
+            if(!myOrder || myOrder.status === 'done') {
+                document.getElementById('menu-container').style.display = 'block';
+                document.getElementById('status-box').style.display = 'none';
+                return;
+            }
+            document.getElementById('menu-container').style.display = 'none';
+            document.getElementById('status-box').style.display = 'block';
+            
+            document.getElementById('step-1').className = 'step active';
+            document.getElementById('step-2').className = 'step ' + (myOrder.status === 'cooking' || myOrder.status === 'ready' ? 'active' : '');
+        }
+
+        function resetMenu() {
+            clientOrderId = null;
+            safeStorageRemove('my_last_order');
+            document.getElementById('menu-container').style.display = 'block';
+            document.getElementById('status-box').style.display = 'none';
+        }
+
+        function safeStorageRemove(key) {
+            try { localStorage.removeItem(key); } catch(e) {}
+        }
+
+        function loginAdmin() {
+            let pass = document.getElementById('admin-pass').value;
+            if(pass === '1888') activeRole = 'admin';
+            else if(pass === '2222') activeRole = 'chef';
+            else return alert("Xato parol!");
+
+            document.getElementById('login-overlay').style.display = 'none';
+            document.getElementById('welcome-overlay').style.display = 'none';
+            document.getElementById('client-section').style.display = 'none';
+            document.getElementById('admin-section').style.display = 'block';
+            renderAdminPanel();
+        }
+        
+        function exitAdmin() { location.reload(); }
+
+        function renderAdminPanel() {
+            const cont = document.getElementById('admin-orders-container'); cont.innerHTML = '';
+            
+            allOrders.forEach(order => {
+                if(order.status === 'done') return;
+                if(activeRole === 'chef' && order.status !== 'new') return; 
+
+                let btnHTML = '';
+                if(activeRole === 'chef') {
+                    btnHTML = `<button style="background:var(--warning); color:var(--dark); border:none; padding:12px; width:100%; border-radius:12px; font-weight:700; cursor:pointer;" onclick="changeOrderStatus(${order.id}, 'ready')">Tayyor bo'ldi ✔</button>`;
+                } else if (activeRole === 'admin') {
+                    let nextStatus = order.status === 'new' ? 'cooking' : 'done';
+                    btnHTML = `<button style="background:var(--success); color:white; border:none; padding:12px; width:100%; border-radius:12px; font-weight:700; cursor:pointer;" onclick="changeOrderStatus(${order.id}, '${nextStatus}')">Statusni O'zgartirish ➔</button>`;
+                }
+
+                cont.innerHTML += `
+                <div class="order-card">
+                    <div style="display:flex; justify-content:space-between; color:var(--text-muted); font-size:0.9rem;">
+                        <b>ID: ${order.id.toString().slice(-4)}</b> <span>${order.time}</span>
+                    </div>
+                    <div style="margin: 15px 0; font-size: 1.05rem; line-height: 1.5;">
+                        👤 <b>${order.customer}</b> <br>
+                        🍽 <b>Stol #${order.table}</b> <br>
+                        📦 <span style="color:var(--primary); font-weight:600;">${order.itemsStr}</span>
+                    </div>
+                    <h3 style="margin-top:0; color:var(--success); font-size:1.4rem;">${order.total.toLocaleString()} UZS</h3>
+                    ${btnHTML}
+                </div>`;
+            });
+            if(cont.innerHTML === '') cont.innerHTML = `<h3 style="text-align:center; color:var(--text-muted); margin-top:50px;">Ayni vaqtda buyurtmalar yo'q</h3>`;
+        }
+
+        function changeOrderStatus(orderId, newStatus) {
+            let order = allOrders.find(o => o.id === orderId);
+            if(order) {
+                order.status = newStatus;
+                
+                let hOrder = myOrderHistory.find(o => o.id === orderId);
+                if(hOrder) hOrder.status = newStatus;
+
+                safeSet('mazali_orders', JSON.stringify(allOrders));
+                safeSet('mazali_my_history', JSON.stringify(myOrderHistory));
+                
+                renderAdminPanel();
+            }
+        }
+    </script>
+</body>
+</html>
